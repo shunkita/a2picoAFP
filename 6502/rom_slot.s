@@ -51,6 +51,7 @@ SlotExitBoot:
         ply                     ; Restore original Y
         pla                     ; Restore original caller A
         clc                     ; Return Carry = 0
+SlotExitRts:
         rts
 
         .res    $0036 - (* - SlotRomStart), $EA ; NOP padding up to $Cs36
@@ -64,31 +65,16 @@ Common_Cs36:
         lda     SLOT_PTR_LO     ; Preserve original $FB
         pha                     ; Stack: [Caller A, Caller Y, Caller X, $FC, $FB]
 
-        ; Dynamic slot resolution via zero-page $00FB RTS self-call
-        lda     #$60            ; RTS opcode ($60)
-        sta     SLOT_PTR_LO     ; Write RTS to $00FB
-        jsr     $00FB           ; Call $00FB -> stack receives return address high byte ($Cs)
+        ; Dynamic slot resolution via known RTS in Slot ROM
+        jsr     SlotExitRts     ; Stack receives return address high byte ($Cs)
         tsx
         lda     $0100,x         ; Read return address high byte from stack ($Cs)
-        ldx     EXPANSION_ROM_OFF ; Ensure clean expansion ROM bus state
+        ldx     EXPANSION_ROM_OFF ; Ensure clean expansion ROM bus state ($CFFF)
         sta     SLOT_PTR_HI     ; $FC = $Cs
-        ldx     #$00
-        stx     SLOT_PTR_LO     ; $FB = $00 -> ($FB/$FC) = $Cs00
-
-        ; Calculate slot I/O offset X = $s0 (e.g. Slot 5 -> X = $50)
-        asl     a
-        asl     a
-        asl     a
-        asl     a
-        tax                     ; X = $s0
-
-        ; Activate Expansion ROM ($C800-$CFFF) via slot I/O strobe ($C080 + $s0)
-        lda     #$71
-        sta     $C080,x         ; Strobe expansion ROM flip-flop
-        sta     $C081,x
-
-        cpy     #$09            ; Check if entry function is MLI (#$09)
+        stz     SLOT_PTR_LO     ; $FB = $00 -> ($FB/$FC) = $Cs00
         jmp     $CC00           ; Jump to Expansion ROM dispatch entry $CC00
+
+        .res    $0015, $EA      ; NOP padding up to $Cs63 (verified by .assert below)
 
 ; Indirect Exit Routines in Slot ROM Space ($Cs63..$Cs86 <= $Cs88)
 SlotExitHit:
@@ -150,11 +136,6 @@ ExpRomStart:
 ; ==============================================================================
 LC800:
         cld
-        php
-        sei
-        lda     #$50
-        sta     $C080,x         ; Strobe slot banking
-        plp
         rts
 
         ; Padding up to $C8D0
