@@ -377,8 +377,11 @@ void afp_session_mgr_poll(void) {
 }
 
 void afp_session_mgr_reset(void) {
-    if (s_afp_client.transport == AFP_TRANSPORT_ASP && s_afp_client.connected) {
-        (void)afp_logout(&s_afp_client, 1000U);
+    if (s_afp_client.connected &&
+        (s_afp_client.transport == AFP_TRANSPORT_ASP ||
+         s_afp_client.pcb != NULL)) {
+        (void)afp_logout(&s_afp_client, 500U);
+        (void)afp_transport_close_session(&s_afp_client, 500U);
     }
     s_afp_configured = false;
     s_reconnecting = false;

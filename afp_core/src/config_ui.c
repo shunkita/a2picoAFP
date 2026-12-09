@@ -98,6 +98,7 @@ void config_ui_start_scan(void) {
 
 static int s_last_srv_cnt = -1;
 static bool s_was_disc = false;
+static bool s_was_net_connected = false;
 
 void config_ui_reset_for_retry(void) {
     g_cfg_ui.ui_initialized = false;
@@ -110,6 +111,7 @@ void config_ui_reset_for_retry(void) {
     g_cfg_ui.status_error[0] = '\0';
     s_last_srv_cnt = -1;
     s_was_disc = false;
+    s_was_net_connected = false;
     cfg_ui_disc_stop();
 }
 
@@ -168,13 +170,18 @@ void config_ui_task(void) {
         cfg_ui_disc_stop();
     }
 
+    bool net_connected = net_mgr_is_connected();
+
     if (g_cfg_ui.ui_initialized && g_cfg_ui.ui_state == CFG_STATE_WAIT_CONNECT) {
-        if (net_mgr_is_connected() || aarp_is_ready()) {
+        if (net_connected || aarp_is_ready()) {
             config_ui_enter_stage2();
         }
     }
 
     if (g_cfg_ui.ui_initialized && g_cfg_ui.ui_state == CFG_STATE_AFP_SERVER_SELECT) {
+        if (!g_cfg_ui.asp_mode && !s_was_net_connected && net_connected) {
+            g_cfg_ui.pending_mdns_start = true;
+        }
         if (g_cfg_ui.pending_mdns_start) {
             if (cfg_ui_disc_start(g_cfg_ui.asp_mode)) {
                 g_cfg_ui.pending_mdns_start = false;
@@ -192,6 +199,7 @@ void config_ui_task(void) {
         }
         s_was_disc = is_disc;
     }
+    s_was_net_connected = net_connected;
 
     if (g_cfg_ui.ui_initialized && g_cfg_ui.pending_manual_probe) {
         g_cfg_ui.pending_manual_probe = false;

@@ -72,9 +72,9 @@ if (CA65_BIN AND LD65_BIN)
 endif()
 
 # =============================================================================
-# Production Firmware Target: a2picoAFP-Wifi-2026-12-08 (CYW43 Wi-Fi)
+# Production Firmware Target: a2picoAFP-Wifi-2026-12-09 (CYW43 Wi-Fi)
 # =============================================================================
-set(WIFI_TARGET_NAME "${PROJECT_NAME}-Wifi-2026-12-08")
+set(WIFI_TARGET_NAME "${PROJECT_NAME}-Wifi-2026-12-09")
 
 add_executable(${WIFI_TARGET_NAME}
     main.c
@@ -123,9 +123,9 @@ pico_enable_stdio_uart(${WIFI_TARGET_NAME} 0)
 pico_add_extra_outputs(${WIFI_TARGET_NAME})
 
 # =============================================================================
-# Production Firmware Target: a2picoAFP-Ether-2026-12-08 (W5500 Ethernet)
+# Production Firmware Target: a2picoAFP-Ether-2026-12-09 (W5500 Ethernet)
 # =============================================================================
-set(ETHER_TARGET_NAME "${PROJECT_NAME}-Ether-2026-12-08")
+set(ETHER_TARGET_NAME "${PROJECT_NAME}-Ether-2026-12-09")
 
 add_executable(${ETHER_TARGET_NAME}
     main.c

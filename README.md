@@ -52,6 +52,8 @@
   - **Block I/O (`READ_BLOCK $80`, `WRITE_BLOCK $81`)**: Not supported for AFP volumes (bypassed to local ProDOS devices); block-level disk utilities cannot operate on AFP volumes.
   - **Kernel & Buffer Management (`QUIT $65`, `ALLOC_INTERRUPT $40`, `DEALLOC_INTERRUPT $41`, `GET_TIME $82`, `SET_BUF $D2`, `GET_BUF $D3`)**: Passed through to the native ProDOS 8 kernel (for `QUIT $65`, any remaining open AFP files are closed first; for `GET_TIME $82`, AFP server time is populated only when no hardware RTC is present).
   - **PFI (`$42`)**: Dynamic session/mount control subcommands (`FILogin`, `FIMountVol`, `FILogOut`) and GS/OS `FIHooks ($37)` are not supported.
+- **Slot Placement with `a2retroNET`**:
+  - When coexisting with `a2retroNET`, install `a2retroNET` in a higher slot (e.g., Slot 7) and `a2picoAFP` in a lower slot (e.g., Slot 5). Placing `a2picoAFP` in a higher slot than `a2retroNET` can cause `PRODOS_INIT` slot scanning to hang on `Cmd+Reset` re-logon after the first boot.
 
 ## Configuration
 

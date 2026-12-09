@@ -125,6 +125,14 @@ static void sync_nbp_servers(void) {
     }
 }
 
+static bool mdns_net_ready(void) {
+#ifdef A2PICO_HOST_TEST
+    return true;
+#else
+    return net_mgr_is_connected() && (net_mgr_get_netif() != NULL);
+#endif
+}
+
 bool cfg_ui_disc_start(bool asp_only) {
     memset(s_servers, 0, sizeof(s_servers));
     memset(s_nbp_attempts, 0, sizeof(s_nbp_attempts));
@@ -137,17 +145,11 @@ bool cfg_ui_disc_start(bool asp_only) {
 
     if (!asp_only) {
         bool mdns_ok = false;
-        if (net_mgr_get_netif() != NULL) {
+        if (mdns_net_ready()) {
             mdns_ok = mdns_afp_start_discovery();
         } else {
             s_mdns_pending = true;
         }
-#ifdef A2PICO_HOST_TEST
-        if (!mdns_ok) {
-            s_mdns_pending = false;
-            mdns_ok = mdns_afp_start_discovery();
-        }
-#endif
         sync_mdns_servers();
         return mdns_ok || s_mdns_pending;
     }
@@ -169,7 +171,7 @@ void cfg_ui_disc_stop(void) {
 
 void cfg_ui_disc_poll(void) {
     if (!s_asp_only) {
-        if (s_mdns_pending && net_mgr_get_netif() != NULL) {
+        if (s_mdns_pending && mdns_net_ready()) {
             s_mdns_pending = false;
             (void)mdns_afp_start_discovery();
         }

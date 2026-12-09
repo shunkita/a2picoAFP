@@ -23,7 +23,11 @@
 // =============================================================================
 
 static err_t afp_tcp_connected_cb(void *arg, struct tcp_pcb *tpcb, err_t err) {
+  (void)tpcb;
   afp_client_t *client = (afp_client_t *)arg;
+  if (!client) {
+    return ERR_OK;
+  }
   if (err == ERR_OK) {
     printf("[DSI] TCP connected successfully to port %d\n",
            client->server_port);
@@ -40,6 +44,11 @@ static err_t afp_tcp_connected_cb(void *arg, struct tcp_pcb *tpcb, err_t err) {
 static void afp_tcp_err_cb(void *arg, err_t err) {
   afp_client_t *client = (afp_client_t *)arg;
   printf("[DSI] TCP error callback fired: %d\n", err);
+  if (!client) {
+    return;
+  }
+  /* lwIP has already freed the pcb before invoking tcp_err */
+  client->pcb = NULL;
   client->connected = false;
   client->conn_failed = true;
 }
@@ -150,6 +159,7 @@ bool afp_connect(afp_client_t *client, const char *server_ip_str, uint16_t port,
 
   if (err != ERR_OK) {
     printf("[AFP] tcp_connect returned error: %d\n", err);
+    afp_disconnect(client);
     return false;
   }
 
@@ -182,15 +192,18 @@ void afp_disconnect(afp_client_t *client) {
       client->asp.wss_sock = 0;
     }
   }
-  if (client->pcb) {
-    net_mgr_lwip_lock();
-    tcp_arg(client->pcb, NULL);
-    tcp_recv(client->pcb, NULL);
-    tcp_err(client->pcb, NULL);
-    tcp_close(client->pcb);
+  net_mgr_lwip_lock();
+  struct tcp_pcb *pcb = client->pcb;
+  if (pcb) {
     client->pcb = NULL;
-    net_mgr_lwip_unlock();
+    tcp_arg(pcb, NULL);
+    tcp_recv(pcb, NULL);
+    tcp_err(pcb, NULL);
+    if (tcp_close(pcb) != ERR_OK) {
+      tcp_abort(pcb);
+    }
   }
+  net_mgr_lwip_unlock();
   client->connected = false;
   printf("[AFP] Disconnected from server\n");
 }

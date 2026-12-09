@@ -129,6 +129,7 @@ static bool perform_afp_login_and_get_vols(void) {
         snprintf(g_cfg_ui.status_error, sizeof(g_cfg_ui.status_error),
                  "Incorrect name or password.");
         g_cfg_ui.pending_beep = true;
+        (void)afp_transport_close_session(&s_login_client, 500U);
         afp_disconnect(&s_login_client);
         return false;
     }
@@ -138,12 +139,14 @@ static bool perform_afp_login_and_get_vols(void) {
         snprintf(g_cfg_ui.status_error, sizeof(g_cfg_ui.status_error),
                  "Failed to retrieve volume list.");
         g_cfg_ui.pending_beep = true;
-        afp_logout(&s_login_client, AFP_UI_TIMEOUT_MS);
+        (void)afp_logout(&s_login_client, AFP_UI_TIMEOUT_MS);
+        (void)afp_transport_close_session(&s_login_client, 500U);
         afp_disconnect(&s_login_client);
         return false;
     }
 
-    afp_logout(&s_login_client, AFP_UI_TIMEOUT_MS);
+    (void)afp_logout(&s_login_client, AFP_UI_TIMEOUT_MS);
+    (void)afp_transport_close_session(&s_login_client, 500U);
     afp_disconnect(&s_login_client);
     return true;
 #endif
