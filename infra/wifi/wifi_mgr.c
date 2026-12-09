@@ -158,7 +158,7 @@ static void wifi_reset_link_and_dhcp(void) {
 static inline void wifi_set_led(bool on) {
     if (a2pico_led() >= 0) {
         gpio_put(a2pico_led(), on ? 1 : 0);
-    } else if (a2pico_radio()) {
+    } else {
         cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, on ? 1 : 0);
     }
 }

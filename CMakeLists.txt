@@ -36,7 +36,7 @@ execute_process(
 message("GIT_TAG is ${GIT_TAG}")
 
 # =============================================================================
-# 6502 Host Expansion ROM Pipeline (6502/rom.s -> rom.bin -> rom_image.c)
+# 6502 Host Expansion ROM Pipeline (6502/rom.s -> rom.bin, boot_runner.s -> bootstrap.bin)
 # =============================================================================
 find_program(CA65_BIN ca65 PATHS /Users/oshuno/bin)
 find_program(LD65_BIN ld65 PATHS /Users/oshuno/bin)
@@ -44,32 +44,31 @@ find_program(LD65_BIN ld65 PATHS /Users/oshuno/bin)
 set(FIRMWARE_ROM_SOURCES "")
 if (CA65_BIN AND LD65_BIN)
     set(ROM_BIN ${CMAKE_BINARY_DIR}/6502/rom.bin)
-    set(ROM_IMAGE_C ${CMAKE_BINARY_DIR}/rom_image.c)
 
     add_custom_command(
-        OUTPUT ${ROM_IMAGE_C} ${ROM_BIN}
+        OUTPUT ${ROM_BIN}
         COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/6502
         COMMAND ${CA65_BIN} ${CMAKE_CURRENT_SOURCE_DIR}/6502/rom.s -o ${CMAKE_BINARY_DIR}/6502/ROM.o
         COMMAND ${LD65_BIN} -C ${CMAKE_CURRENT_SOURCE_DIR}/6502/rom.cfg ${CMAKE_BINARY_DIR}/6502/ROM.o -o ${ROM_BIN}
-        COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/scripts/bin2c.py ${ROM_BIN} ${ROM_IMAGE_C} rom_image 4096
-        DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/6502/rom.s ${CMAKE_CURRENT_SOURCE_DIR}/6502/rom_defs.inc ${CMAKE_CURRENT_SOURCE_DIR}/6502/apple2_hw.inc ${CMAKE_CURRENT_SOURCE_DIR}/6502/prodos8.inc ${CMAKE_CURRENT_SOURCE_DIR}/6502/rom_slot.s ${CMAKE_CURRENT_SOURCE_DIR}/6502/rom_mli_core.s ${CMAKE_CURRENT_SOURCE_DIR}/6502/rom_io.s ${CMAKE_CURRENT_SOURCE_DIR}/6502/rom_exp_pfi.s ${CMAKE_CURRENT_SOURCE_DIR}/6502/rom.cfg ${CMAKE_CURRENT_SOURCE_DIR}/scripts/bin2c.py
-        COMMENT "Assembling 6502/rom.s and generating rom_image.c for firmware..."
+        DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/6502/rom.s ${CMAKE_CURRENT_SOURCE_DIR}/6502/rom_defs.inc ${CMAKE_CURRENT_SOURCE_DIR}/6502/apple2_hw.inc ${CMAKE_CURRENT_SOURCE_DIR}/6502/prodos8.inc ${CMAKE_CURRENT_SOURCE_DIR}/6502/rom_slot.s ${CMAKE_CURRENT_SOURCE_DIR}/6502/rom_mli_core.s ${CMAKE_CURRENT_SOURCE_DIR}/6502/rom_io.s ${CMAKE_CURRENT_SOURCE_DIR}/6502/rom_exp_pfi.s ${CMAKE_CURRENT_SOURCE_DIR}/6502/rom.cfg
+        COMMENT "Assembling 6502/rom.s into rom.bin..."
     )
-    list(APPEND FIRMWARE_ROM_SOURCES ${ROM_IMAGE_C})
 
     set(BOOTSTRAP_BIN ${CMAKE_BINARY_DIR}/6502/bootstrap.bin)
-    set(BOOTSTRAP_BIN_H ${CMAKE_BINARY_DIR}/6502/bootstrap_bin.h)
 
     add_custom_command(
-        OUTPUT ${BOOTSTRAP_BIN_H} ${BOOTSTRAP_BIN}
+        OUTPUT ${BOOTSTRAP_BIN}
         COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/6502
         COMMAND ${CA65_BIN} ${CMAKE_CURRENT_SOURCE_DIR}/6502/boot_runner.s -o ${CMAKE_BINARY_DIR}/6502/BOOT_RUNNER.o
         COMMAND ${LD65_BIN} -t none -S 0x9000 -D__STACKSTART__=0xA000 ${CMAKE_BINARY_DIR}/6502/BOOT_RUNNER.o -o ${BOOTSTRAP_BIN}
-        COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/scripts/bin2h.py ${BOOTSTRAP_BIN} ${BOOTSTRAP_BIN_H} bootstrap_bin
-        DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/6502/boot_runner.s ${CMAKE_CURRENT_SOURCE_DIR}/6502/apple2_hw.inc ${CMAKE_CURRENT_SOURCE_DIR}/6502/prodos8.inc ${CMAKE_CURRENT_SOURCE_DIR}/6502/boot_runner_prodos.s ${CMAKE_CURRENT_SOURCE_DIR}/6502/boot_runner_ui.s ${CMAKE_CURRENT_SOURCE_DIR}/scripts/bin2h.py
-        COMMENT "Assembling 6502/boot_runner.s ($9000) and generating bootstrap_bin.h..."
+        DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/6502/boot_runner.s ${CMAKE_CURRENT_SOURCE_DIR}/6502/apple2_hw.inc ${CMAKE_CURRENT_SOURCE_DIR}/6502/prodos8.inc ${CMAKE_CURRENT_SOURCE_DIR}/6502/boot_runner_prodos.s ${CMAKE_CURRENT_SOURCE_DIR}/6502/boot_runner_ui.s
+        COMMENT "Assembling 6502/boot_runner.s ($9000) into bootstrap.bin..."
     )
-    list(APPEND FIRMWARE_ROM_SOURCES ${BOOTSTRAP_BIN_H})
+
+    set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/incbin.S PROPERTIES
+        OBJECT_DEPENDS "${ROM_BIN};${BOOTSTRAP_BIN}"
+    )
+    list(APPEND FIRMWARE_ROM_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/incbin.S)
 endif()
 
 # =============================================================================
@@ -105,7 +104,7 @@ target_include_directories(${WIFI_TARGET_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/infra/session
     ${CMAKE_CURRENT_SOURCE_DIR}/infra/wifi
     ${CMAKE_CURRENT_SOURCE_DIR}/infra/atalk
-    ${CMAKE_BINARY_DIR}/6502
+    ${CMAKE_BINARY_DIR}
 )
 
 target_link_libraries(${WIFI_TARGET_NAME} PRIVATE
@@ -156,7 +155,7 @@ target_include_directories(${ETHER_TARGET_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/infra/session
     ${CMAKE_CURRENT_SOURCE_DIR}/infra/ether
     ${CMAKE_CURRENT_SOURCE_DIR}/infra/atalk
-    ${CMAKE_BINARY_DIR}/6502
+    ${CMAKE_BINARY_DIR}
 )
 
 target_link_libraries(${ETHER_TARGET_NAME} PRIVATE

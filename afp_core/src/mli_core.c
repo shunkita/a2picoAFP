@@ -8,7 +8,6 @@
 #include <stdint.h>
 #include <string.h>
 #ifndef A2PICO_HOST_TEST
-#include "bootstrap_bin.h"
 #include "hardware/structs/sio.h"
 #include "hardware/sync.h"
 #else

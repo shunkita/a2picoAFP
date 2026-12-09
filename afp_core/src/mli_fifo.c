@@ -9,7 +9,8 @@
 #include <string.h>
 #ifndef A2PICO_HOST_TEST
 #include "hardware/structs/sio.h"
-#include "bootstrap_bin.h"
+extern const uint8_t bootstrap_bin[];
+extern const uint8_t bootstrap_bin_end[];
 #endif
 #include "board.h"
 #include "config_ui.h"
@@ -373,10 +374,11 @@ void mli_core_process_fifo(void) {
 #ifndef A2PICO_HOST_TEST
       mli_core_perform_hw_reset();
       /* CMD_BOOTSTRAP: 2-byte LE length + bootstrap_bin[] payload */
-      rpc_resp_buffer[0] = (uint8_t)(bootstrap_bin_len & 0xFF);
-      rpc_resp_buffer[1] = (uint8_t)((bootstrap_bin_len >> 8) & 0xFF);
-      memcpy((void *)&rpc_resp_buffer[2], bootstrap_bin, bootstrap_bin_len);
-      rpc_resp_len = (uint16_t)(2 + bootstrap_bin_len);
+      const uint16_t bootstrap_len = (uint16_t)(bootstrap_bin_end - bootstrap_bin);
+      rpc_resp_buffer[0] = (uint8_t)(bootstrap_len & 0xFF);
+      rpc_resp_buffer[1] = (uint8_t)((bootstrap_len >> 8) & 0xFF);
+      memcpy((void *)&rpc_resp_buffer[2], bootstrap_bin, bootstrap_len);
+      rpc_resp_len = (uint16_t)(2 + bootstrap_len);
       __dmb();
       g_board_status = BOARD_STATUS_READY; /* Ready */
 #endif

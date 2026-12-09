@@ -46,9 +46,8 @@ extern volatile uint8_t g_board_status;
 extern volatile bool g_core0_ready;
 extern volatile bool g_hw_reset_pending;
 
-extern __attribute__((aligned(4))) const uint8_t rom_image[4096];
+extern __attribute__((aligned(4))) uint8_t rom_image[];
 
-void board_init_rom(void);
 void board_set_bypass_vector(uint8_t lo, uint8_t hi);
 void board(void);
 

@@ -25,7 +25,6 @@ SOFTWARE.
 
 */
 
-#include <string.h>
 #include <hardware/sync.h>
 #include <hardware/structs/sio.h>
 #include <hardware/structs/timer.h>
@@ -33,12 +32,6 @@ SOFTWARE.
 
 #include "board.h"
 #include "dataport.h"
-
-/* Flat ROM image: 4096 bytes ($C000-$CFFF layout: Slot 0-7 ROM $0000-$07FF, Expansion ROM $0800-$0FFF) */
-__attribute__((weak)) const uint8_t rom_image[4096] = {0};
-
-/* SRAM copy of ROM image to prevent Flash XIP stalls on Core 1 bus reads */
-static uint8_t __not_in_flash("rom_ram") rom_ram[4096];
 
 /* Expansion ROM active flag ($C800-$CFFF decode state) */
 static volatile bool active;
@@ -58,15 +51,11 @@ volatile bool g_hw_reset_pending = false;
 static volatile uint16_t resp_rd_idx = 0;
 static volatile uint16_t req_wr_idx = 0;
 
-void board_init_rom(void) {
-    memcpy(rom_ram, rom_image, sizeof(rom_ram));
-}
-
 void board_set_bypass_vector(uint8_t lo, uint8_t hi) {
     for (uint16_t slot = 1; slot <= 7; slot++) {
         uint16_t base = (uint16_t)(slot << 8);
-        rom_ram[base + SLOT_BYPASS_VEC_OFFSET] = lo;
-        rom_ram[base + SLOT_BYPASS_VEC_OFFSET + 1u] = hi;
+        rom_image[base + SLOT_BYPASS_VEC_OFFSET] = lo;
+        rom_image[base + SLOT_BYPASS_VEC_OFFSET + 1u] = hi;
     }
     __dmb();
 }
@@ -119,7 +108,7 @@ static inline __force_inline void slot_window_read(uint32_t addr, uint8_t win_of
             a2pico_putdata(rpc_resp_buffer[0]);
             break;
         default:
-            a2pico_putdata(rom_ram[addr]);
+            a2pico_putdata(rom_image[addr]);
             break;
     }
 }
@@ -182,7 +171,7 @@ void __time_critical_func(board)(void) {
             } else if (!strb) {
                 slot_window_read(addr, (uint8_t)(addr & 0xFF)); // $Cn00-$CnFF (/IOSEL)
             } else if (active) {
-                a2pico_putdata(rom_ram[addr]);                  // $C800-$CFEF (/IOSTRB)
+                a2pico_putdata(rom_image[addr]);                // $C800-$CFEF (/IOSTRB)
             }
         } else {
             uint32_t data = a2pico_getdata();

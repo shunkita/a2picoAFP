@@ -24,13 +24,12 @@
 
 int main(void) {
     /*
-     * 1. Copy ROM image to SRAM and launch Core 1 bus loop.
+     * 1. Launch Core 1 bus loop (ROM image is placed in SRAM via .time_critical).
      * a2pico_init() sets system clock to 200MHz, configures PIO/GPIO,
      * sets bus priority for Core 1, and automatically launches board() on Core 1.
      */
     g_core0_ready = false;
     g_board_status = BOARD_STATUS_BUSY;
-    board_init_rom();
     a2pico_init(board);
 
     /* Allow Core 1 bus state machine to stabilize */
