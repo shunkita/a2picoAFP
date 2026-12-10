@@ -13,14 +13,6 @@ if (NOT DEFINED PICO_BOARD OR "${PICO_BOARD}" STREQUAL "")
     set(PICO_BOARD "a2pico2" CACHE STRING "Target board (default: a2pico2 for A2Pico2 / A2Pico2 WE / A2Pico2Lite W series)" FORCE)
 endif()
 
-if (EXISTS "/Users/oshuno/pico/pico-sdk-2.2.0")
-    if (NOT DEFINED PICO_SDK_PATH OR NOT EXISTS "${PICO_SDK_PATH}/src/boards/include/boards/pico2_w.h")
-        if (NOT DEFINED ENV{PICO_SDK_PATH} OR NOT EXISTS "$ENV{PICO_SDK_PATH}/src/boards/include/boards/pico2_w.h")
-            set(PICO_SDK_PATH "/Users/oshuno/pico/pico-sdk-2.2.0" CACHE PATH "Path to Pico SDK" FORCE)
-        endif()
-    endif()
-endif()
-
 include(pico_sdk_import.cmake)
 project(${PROJECT_NAME} C CXX ASM)
 pico_sdk_init()
@@ -38,8 +30,8 @@ message("GIT_TAG is ${GIT_TAG}")
 # =============================================================================
 # 6502 Host Expansion ROM Pipeline (6502/rom.s -> rom.bin, boot_runner.s -> bootstrap.bin)
 # =============================================================================
-find_program(CA65_BIN ca65 PATHS /Users/oshuno/bin)
-find_program(LD65_BIN ld65 PATHS /Users/oshuno/bin)
+find_program(CA65_BIN ca65 PATHS "$ENV{HOME}/bin")
+find_program(LD65_BIN ld65 PATHS "$ENV{HOME}/bin")
 
 set(FIRMWARE_ROM_SOURCES "")
 if (CA65_BIN AND LD65_BIN)
