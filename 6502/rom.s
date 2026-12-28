@@ -32,16 +32,15 @@
 ;      - $CC00: Dispatch router according to entry function ID in Y.
 ;      - $C8D0 (LC8D0): MLI parameter relay core.
 ;               Stack offset +8 frame retrieval (zero-page $FD/$FE).
-;               Inline argument extraction to dataport registers:
-;                 $CsDB: REG_CALL_ID
-;                 $CsDC: REG_PARAM_PTR_L
-;                 $CsDD: REG_PARAM_PTR_H
+;               Streams Call ID, parameter block, and variable payload to $CsD0
+;               (REG_DATA_PORT).
 ;               Stack return address advanced by +3.
 ;               Command execution trigger: $CsEE = $41.
 ;               Completion polling:
-;                 Bit 7 BUSY wait.
-;                 Bit 6 BYPASS: deactivates ROM ($CFFF) and jumps to patched original MLI.
-;                 Bit 5-0 MLI Error Code: returns via RTS with Carry flag.
+;                 $Cs89 Bit 7 BUSY wait.
+;                 $CsD0 response byte 0 == $40 (BYPASS): deactivates ROM ($CFFF)
+;                 and jumps to patched original MLI.
+;                 Otherwise MLI Error Code: returns via RTS with Carry flag.
 ;   4. Minimal Hardware Boundary Adaptation:
 ;      - Uses bulk data port $CsD0 (REG_DATA_PORT) for bulk transfers (transient program,
 ;        READ/WRITE 512B blocks) instead of real card DMA channel ($8076).

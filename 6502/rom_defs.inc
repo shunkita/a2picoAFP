@@ -34,15 +34,10 @@ PROXY_ERR_CODE      := $0A          ; Preserved MLI error code
 ; ------------------------------------------------------------------------------
 ; Equates: Dataport Register Offsets (relative to slot base $Cs00, indexed by Y)
 ; ------------------------------------------------------------------------------
-REG_DATA_PORT       := $D0          ; [R/W] Bulk Data FIFO Port
-REG_CALL_ID         := $DB          ; [R/W] MLI Call ID ($42, $C0..$D1)
-REG_PARAM_PTR_L     := $DC          ; [R/W] Parameter Block Pointer Low
-REG_PARAM_PTR_H     := $DD          ; [R/W] Parameter Block Pointer High
-REG_PATH_LEN        := $DE          ; [R/W] Pathname Length
-REG_PATH_BUF        := $DF          ; [R/W] Path Prefix Buffer (15 bytes: $DF..$ED)
 REG_BOARD_STATUS    := $89          ; [R]   Board Status (Bit 7: BUSY)
 REG_HANDSHAKE_ACK   := $A9          ; [W]   Handshake Reset / ACK
-REG_CMD_STATUS      := $EE          ; [R/W] Command Trigger ($41) / Status
+REG_DATA_PORT       := $D0          ; [R/W] Bulk Data FIFO Port
+REG_CMD_STATUS      := $EE          ; [W]   Command Trigger ($41 / $80)
 
 ; Dataport Status Bitmask and Command Codes
 CMD_TRIGGER_EXEC    := $41          ; Command Trigger Code

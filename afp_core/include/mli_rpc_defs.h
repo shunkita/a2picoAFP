@@ -23,11 +23,11 @@
 
 /* Shared ProDOS MLI RPC Context Structure (Core 1 <-> Core 0 IPC Context) */
 typedef struct {
-    uint8_t  call_id;                  /* $CsDB: MLI Command Call ID */
-    uint16_t param_ptr;                /* $CsDC/$CsDD: Parameter Block Address */
-    uint8_t  path_len;                 /* $CsDE: Pathname Length */
-    char     path_buf[16];             /* $CsDF-$CsED: Volume Prefix (Null-terminated) */
-    volatile uint8_t status;           /* $CsEE: Command / Error Status */
+    uint8_t  call_id;                  /* MLI Command Call ID */
+    uint16_t param_ptr;                /* Parameter Block Address */
+    uint8_t  path_len;                 /* Pathname Length */
+    char     path_buf[16];             /* Volume Prefix (Null-terminated) */
+    volatile uint8_t status;           /* Command / Error Status */
 } mli_rpc_context_t;
 
 #endif /* A2PICO_MLI_RPC_DEFS_H */

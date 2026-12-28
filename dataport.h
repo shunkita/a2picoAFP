@@ -13,15 +13,8 @@
 /* Dataport Register Offsets (relative to $Cs00 slot base) */
 #define REG_BOARD_STATUS_OFFSET   0x89 /* [R]   Board Status (BOARD_STATUS_*) */
 #define REG_HANDSHAKE_ACK_OFFSET  0xA9 /* [W]   Handshake Reset / ACK */
-#define DATAPORT_BASE_OFFSET      0xD0
-#define REG_DATA_PORT_OFFSET      0xD0
-#define REG_CALL_ID_OFFSET        0xDB
-#define REG_PARAM_PTR_L_OFFSET    0xDC
-#define REG_PARAM_PTR_H_OFFSET    0xDD
-#define REG_PATH_LEN_OFFSET       0xDE
-#define REG_PATH_BUF_OFFSET       0xDF
-#define REG_RESP_STATUS_OFFSET    0xED /* [R]   First Response Status Byte */
-#define REG_CMD_STATUS_OFFSET     0xEE
+#define REG_DATA_PORT_OFFSET      0xD0 /* [R/W] Bulk Data FIFO Port */
+#define REG_CMD_STATUS_OFFSET     0xEE /* [W]   Command Trigger */
 
 #define PATH_BUF_SIZE             15
 #define PATH_BUF_SIZE_MAX         16 /* Includes null terminator */

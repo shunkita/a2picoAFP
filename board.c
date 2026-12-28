@@ -104,9 +104,6 @@ static inline __force_inline void slot_window_read(uint32_t addr, uint8_t win_of
         case REG_BOARD_STATUS_OFFSET:
             a2pico_putdata(g_board_status);
             break;
-        case REG_RESP_STATUS_OFFSET:
-            a2pico_putdata(rpc_resp_buffer[0]);
-            break;
         default:
             a2pico_putdata(rom_image[addr]);
             break;
@@ -166,20 +163,18 @@ void __time_critical_func(board)(void) {
                 if (addr == 0x0FFF) {
                     active = false;         // $CFFF: Deactivate Expansion ROM
                 }
-            } else if (!io) {
-                // $C0n0-$C0nF (/DEVSEL): Unused
-            } else if (!strb) {
-                slot_window_read(addr, (uint8_t)(addr & 0xFF)); // $Cn00-$CnFF (/IOSEL)
-            } else if (active) {
-                a2pico_putdata(rom_image[addr]);                // $C800-$CFEF (/IOSTRB)
+            } else if (io) {
+                if (!strb) {
+                    slot_window_read(addr, (uint8_t)(addr & 0xFF)); // $Cn00-$CnFF (/IOSEL)
+                } else if (active) {
+                    a2pico_putdata(rom_image[addr]);                // $C800-$CFEF (/IOSTRB)
+                }
             }
         } else {
             uint32_t data = a2pico_getdata();
             if (addr == 0x0FFF) {
                 active = false;             // $CFFF: Deactivate Expansion ROM
-            } else if (!io) {
-                // $C0n0-$C0nF (/DEVSEL): Unused
-            } else if (!strb) {
+            } else if (io && !strb) {
                 slot_window_write((uint8_t)(addr & 0xFF), (uint8_t)(data & 0xFF)); // $Cn00-$CnFF (/IOSEL)
             }
         }
